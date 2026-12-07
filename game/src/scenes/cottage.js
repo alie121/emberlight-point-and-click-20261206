@@ -1,0 +1,171 @@
+// The Keeper's Cottage — the game's heart. Maren by the fire, her brother's
+// photograph on the wall, the locked stairwell door, and the letter's delivery.
+
+import { FIELD, LAYOUT, PALETTE } from '../config.js';
+import { makeSeededRandom } from '../random.js';
+import { outlinedText, paintGlow, paintVignette, paintWood, roundRect } from './paint-helpers.js';
+
+/** Paint the cottage interior. Maren herself is drawn by entities/maren.js. */
+export function paintCottage(ctx, state, t) {
+  const random = makeSeededRandom(23);
+  // Plaster walls, warm in the firelight.
+  const walls = ctx.createLinearGradient(0, LAYOUT.sceneTop, 0, LAYOUT.sceneBottom);
+  walls.addColorStop(0, '#6b543a');
+  walls.addColorStop(1, PALETTE.plaster);
+  ctx.fillStyle = walls;
+  ctx.fillRect(0, LAYOUT.sceneTop, FIELD.width, LAYOUT.sceneBottom - LAYOUT.sceneTop);
+  // Timber beams across the ceiling.
+  ctx.fillStyle = PALETTE.woodDark;
+  ctx.fillRect(0, LAYOUT.sceneTop, FIELD.width, 18);
+  ctx.fillRect(320, LAYOUT.sceneTop, 22, 150);
+  ctx.fillRect(880, LAYOUT.sceneTop, 22, 150);
+  // Window on the night sea, left.
+  ctx.fillStyle = '#1c2340';
+  roundRect(ctx, 70, 130, 190, 150, 10);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(165, 130);
+  ctx.lineTo(165, 280);
+  ctx.moveTo(70, 205);
+  ctx.lineTo(260, 205);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd98a';
+  ctx.beginPath();
+  ctx.arc(215, 168, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3d6a80';
+  ctx.fillRect(78, 240, 174, 32);
+  // The photograph of Maren's brother, centre wall.
+  ctx.fillStyle = '#2c1c10';
+  ctx.fillRect(566, 120, 148, 118);
+  ctx.fillStyle = '#e8d9ac';
+  ctx.fillRect(576, 130, 128, 98);
+  ctx.fillStyle = '#4a6a80';
+  ctx.fillRect(576, 130, 128, 52);
+  ctx.fillStyle = '#d8c49a';
+  ctx.beginPath();
+  ctx.arc(640, 196, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2c1c10';
+  ctx.fillRect(628, 168, 24, 10);
+  ctx.fillStyle = '#3a2417';
+  ctx.font = 'italic 16px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Tomas, 1962', 640, 222);
+  // Fireplace, right, with a living fire.
+  ctx.fillStyle = '#4a3220';
+  ctx.fillRect(1010, 300, 190, 120);
+  ctx.fillStyle = '#1c1410';
+  ctx.fillRect(1040, 340, 130, 80);
+  const flicker = 1 + Math.sin(t * 6) * 0.12;
+  paintGlow(ctx, 1105, 380, 90 * flicker, 'rgba(255, 154, 60, 0.5)');
+  ctx.fillStyle = '#ff9a3c';
+  ctx.beginPath();
+  ctx.moveTo(1075, 420);
+  ctx.quadraticCurveTo(1085, 360 * flicker, 1105, 352);
+  ctx.quadraticCurveTo(1125, 360 * flicker, 1135, 420);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffd98a';
+  ctx.beginPath();
+  ctx.moveTo(1090, 420);
+  ctx.quadraticCurveTo(1098, 380, 1105, 376);
+  ctx.quadraticCurveTo(1112, 380, 1120, 420);
+  ctx.closePath();
+  ctx.fill();
+  // Wooden floor.
+  paintWood(ctx, 0, 470, FIELD.width, LAYOUT.sceneBottom - 470, '#6a4a28', '#3a2712');
+  // Rug under Maren's chair.
+  ctx.fillStyle = '#7a2e2e';
+  ctx.beginPath();
+  ctx.ellipse(640, 528, 190, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a35f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(640, 528, 160, 16, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Drawer cabinet, left of the fire.
+  ctx.fillStyle = PALETTE.woodLight;
+  roundRect(ctx, 900, 400, 90, 116, 6);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(900, 438);
+  ctx.lineTo(990, 438);
+  ctx.moveTo(900, 476);
+  ctx.lineTo(990, 476);
+  ctx.stroke();
+  ctx.fillStyle = '#c9a35f';
+  ctx.beginPath();
+  ctx.arc(945, 419, 5, 0, Math.PI * 2);
+  ctx.arc(945, 457, 5, 0, Math.PI * 2);
+  ctx.arc(945, 495, 5, 0, Math.PI * 2);
+  ctx.fill();
+  // Stairwell door, far right — locked until the brass key turns.
+  ctx.fillStyle = state.flags.stairwellUnlocked ? '#3a2712' : PALETTE.woodDark;
+  ctx.fillRect(1190, 180, 90, 336);
+  ctx.strokeStyle = PALETTE.woodPale;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(1190, 180, 90, 336);
+  ctx.fillStyle = state.flags.stairwellUnlocked ? '#ffd98a' : '#c9a35f';
+  ctx.beginPath();
+  ctx.arc(state.flags.stairwellUnlocked ? 1272 : 1204, 350, 7, 0, Math.PI * 2);
+  ctx.fill();
+  if (!state.flags.stairwellUnlocked) {
+    ctx.fillStyle = 'rgba(16, 12, 26, 0.9)';
+    roundRect(ctx, 1192, 138, 86, 30, 6);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.dialogueEdge;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    outlinedText(ctx, 'LOCKED', 1235, 160, 'bold 17px "Trebuchet MS", sans-serif', '#ffd98a', 'center');
+  }
+  // Door back to the dock, far left.
+  ctx.fillStyle = '#3a2712';
+  ctx.fillRect(0, 220, 46, 296);
+  ctx.fillStyle = '#ffd98a';
+  ctx.fillRect(8, 240, 30, 60);
+  paintVignette(ctx);
+}
+
+/** Hotspots of the cottage. Maren is the NPC; the door is the chain's lock. */
+export function cottageHotspots(state) {
+  const spots = [
+    {
+      id: 'maren', label: 'Maren, the Keeper', verb: 'Talk', x: 560, y: 300, w: 170, h: 212, standX: 700, standY: 512,
+      look: 'Maren, the lighthouse keeper. Grey braid, oilskin shawl, eyes that have watched thirty years of tide.',
+    },
+    {
+      id: 'photograph', label: 'Photograph', verb: 'Look', x: 560, y: 112, w: 160, h: 130, standX: 640, standY: 512,
+      look: state.flags.photoSeen
+        ? 'Tomas, 1962. Maren’s brother, lost at sea the year the lamp first went dark.'
+        : 'A framed photograph: a young sailor, smiling. “Tomas, 1962,” it says beneath.',
+    },
+    {
+      id: 'drawer', label: 'Drawer', verb: 'Open', x: 894, y: 394, w: 102, h: 128, standX: 940, standY: 512,
+      look: 'The drawer holds Maren’s letters — every one answered, except the one Wren carries.',
+    },
+    {
+      id: 'fireplace', label: 'Fireplace', verb: 'Look', x: 1004, y: 296, w: 202, h: 130, standX: 1080, standY: 512,
+      look: 'A small fire, burning low. Maren keeps it for the kettle, not the cold.',
+    },
+    {
+      id: 'stairwell-door', label: state.flags.stairwellUnlocked ? 'Stairwell Door — open' : 'Stairwell Door — locked', verb: state.flags.stairwellUnlocked ? 'Go' : 'Unlock', x: 1184, y: 160, w: 96, h: 356, standX: 1160, standY: 512,
+      look: state.flags.stairwellUnlocked
+        ? 'The stairwell door stands open. Eighty-seven steps climb to the lamp.'
+        : 'The stairwell door, locked. The key hangs — no, it does not hang. Maren keeps it.',
+      exitTo: state.flags.stairwellUnlocked ? 'stairwell' : null,
+    },
+    {
+      id: 'dock-door', label: 'Door to the Dock', verb: 'Go', x: 0, y: 214, w: 52, h: 302, standX: 80, standY: 512,
+      look: 'The door back out to the dock and the low tide.',
+      exitTo: 'dock',
+    },
+  ];
+  return spots;
+}
