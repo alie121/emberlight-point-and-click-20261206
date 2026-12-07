@@ -3,10 +3,12 @@
 // a real render of the game and the same every run. No hand-drawn images.
 
 import { cottageHotspots } from './scenes/cottage.js';
+import { stairwellHotspots } from './scenes/stairwell.js';
 import { lampRoomHotspots } from './scenes/lamp-room.js';
 
 const ROOM_HOTSPOTS = {
   cottage: cottageHotspots,
+  stairwell: stairwellHotspots,
   'lamp-room': lampRoomHotspots,
 };
 
@@ -50,7 +52,7 @@ function hoverSpotOffset(state, spotId, dx, dy) {
  * line, and two objects in the inventory strip — all at once.
  */
 export function stageShot(name, state) {
-  const shots = { 1: stageCover, 2: stageMemory, 3: stagePourOil, 4: stageLitLamp };
+  const shots = { 1: stageCover, 2: stageMemory, 3: stagePourOil, 4: stageStairwellClimb };
   const stage = shots[name] || stageCover;
   stage(state);
   // Flags were set after the room's hotspots were built: rebuild them, so
@@ -126,31 +128,33 @@ function stagePourOil(state) {
   hoverSpot(state, 'lamp');
 }
 
-/** Shot 4 — the ending. The lamp room lit, beam sweeping, the end card up. */
-function stageLitLamp(state) {
-  setStagedRoom(state, 'lamp-room');
+/**
+ * Shot 4 — active gameplay in the third room, the Stairwell, which no shot
+ * showed before. Wren has just taken the oil can and is climbing toward the
+ * lamp-room door: four glowing hotspots (rope rail, empty shelf, lamp-room
+ * door, steps down), a contextual line, and two items in the inventory.
+ * No ending card here — the ending still exists in live play, but a shot
+ * must show gameplay, not a card.
+ */
+function stageStairwellClimb(state) {
+  setStagedRoom(state, 'stairwell');
   state.flags.metMaren = true;
   state.flags.letterGiven = true;
   state.flags.keyGiven = true;
   state.flags.stairwellUnlocked = true;
   state.flags.oilTaken = true;
-  state.flags.lampOiled = true;
-  state.flags.lampLit = true;
-  state.flags.endingShown = true;
   // The brass key was spent in the stairwell lock: it no longer shows as
-  // carried. Only the matches remain — and they are spent too, in a sense,
-  // but the box is still in Wren's hand.
-  state.inventory = ['matches'];
+  // carried. The can is in hand; the matches wait for the lamp.
+  state.inventory = ['matches', 'oilCan'];
   state.selectedItem = null;
-  state.ending = true;
-  state.endingTime = 3;
-  state.shotBeamAngle = -0.35;
-  state.dialogue = null;
-  state.feedback = null;
-  // Wren stands by the crank, smiling up at the lamp; Maren stands beside
-  // her (drawn by the renderer at the ending), looking up at the light.
-  placeWren(state, 950, -1);
+  state.dialogue = {
+    lines: [{ speaker: 'WREN', text: 'Halfway up, can in hand. Eighty-seven steps — and the lamp still waiting at the top.' }],
+    index: 0,
+  };
+  state.feedback = { text: 'The oil can is yours. The lamp room waits at the top.', until: 99 };
+  // Wren mid-step on the climb, legs swinging, heading for the door.
+  placeWren(state, 720, 1, true, 1.2);
   state.camera = null;
-  // No hover here: a hotspot label or cursor would sit on the ending card.
-  state.pointer.inside = false;
+  // Cursor on the lamp-room door: the next step is "Go".
+  hoverSpot(state, 'lamp-room-door');
 }

@@ -106,6 +106,8 @@ export function drawInventoryStrip(ctx, inventory, selectedId) {
     outlinedText(ctx, 'nothing yet — the island provides', 150, top + 42, `17px ${FONT}`, PALETTE.textMuted);
   }
   if (selectedId) {
-    outlinedText(ctx, `Using: ${ITEMS[selectedId].name} — click a hotspot`, FIELD.width - 24, top + 42, `bold 17px ${FONT}`, '#ffd98a', 'right');
+    // Short on purpose: the full "— click a hotspot" suffix ran past the
+    // right edge at bold 17 px, so the hint lives only in the hint bar.
+    outlinedText(ctx, `Using: ${ITEMS[selectedId].name}`, FIELD.width - 24, top + 42, `bold 17px ${FONT}`, '#ffd98a', 'right');
   }
 }
